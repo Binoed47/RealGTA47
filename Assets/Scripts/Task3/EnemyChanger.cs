@@ -9,11 +9,20 @@ public class EnemyChanger : MonoBehaviour
 
     private void Start()
     {
-        enemies = FindObjectsByType<Enemy>();
+        EnsureEnemies();
+    }
+
+    private void EnsureEnemies()
+    {
+        if (enemies == null || enemies.Length == 0)
+        {
+            enemies = FindObjectsByType<Enemy>();
+        }
     }
 
     public void FilterByHealth()
     {
+        EnsureEnemies();
         if (!int.TryParse(inputField.text, out int minHealth))
             return;
 
@@ -25,6 +34,7 @@ public class EnemyChanger : MonoBehaviour
 
     public void FilterByLevel()
     {
+        EnsureEnemies();
         if (!int.TryParse(inputField.text, out int targetLevel))
             return;
 
@@ -36,6 +46,7 @@ public class EnemyChanger : MonoBehaviour
 
     public void ResetAll()
     {
+        EnsureEnemies();
         foreach (Enemy enemy in enemies)
         {
             enemy.ResetStats();
@@ -45,13 +56,14 @@ public class EnemyChanger : MonoBehaviour
 
     public void MakeBoss()
     {
+        EnsureEnemies();
         string targetName = inputField.text.Trim();
         if (string.IsNullOrEmpty(targetName))
             return;
 
         foreach (Enemy enemy in enemies)
         {
-            if (enemy.EnemyName == targetName)
+            if (string.Equals(enemy.EnemyName?.Trim(), targetName, System.StringComparison.OrdinalIgnoreCase))
             {
                 enemy.EnemyName = "Boss";
                 enemy.Level += 1;
